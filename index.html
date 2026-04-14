@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0d0d">
+<title>Champs Midland · P&L</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Texas Tech palette */
+  --bg:       #0d0d0d;
+  --surf:     #141414;
+  --surf2:    #1c1c1c;
+  --bdr:      #2a2a2a;
+  --red:      #cc0000;
+  --red-lite: #e60000;
+  --red-dark: #990000;
+  --black:    #0d0d0d;
+  --white:    #f5f5f5;
+  --gold:     #c4973b;
+  --gray:     #3a3a3a;
+  --muted:    #5a5a5a;
+  --muted2:   #888;
+  --green:    #4bc9a0;
+  --blue:     #5b8fff;
+  --r:        14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--white);font-family:'Barlow',sans-serif;font-size:14px;min-height:100vh;overflow-x:hidden;}
+button,input,textarea,select{font-family:'Barlow',sans-serif;}
+
+/* ── HEADER ── */
+#hdr {
+  background: #0d0d0d;
+  border-bottom: 3px solid var(--red);
+  padding: 0;
+  position: sticky; top: 0; z-index: 100;
+}
+.hdr-top {
+  background: var(--red);
+  padding: 6px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.hdr-eyebrow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(255,255,255,.85);
+}
+.hdr-badge {
+  background: rgba(0,0,0,.3);
+  border-radius: 20px; padding: 2px 10px;
+  font-size: 10px; color: rgba(255,255,255,.9);
+  font-weight: 600; display: none;
+}
+.hdr-main {
+  padding: 12px 16px 10px;
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.hdr-name {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 32px; color: var(--white);
+  letter-spacing: .04em; line-height: 1;
+}
+.hdr-name span { color: var(--red); }
+.hdr-sub { font-size: 11px; color: var(--muted2); margin-top: 3px; }
+/* Double T logo mark */
+.double-t {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 36px; color: var(--red);
+  line-height: 1; letter-spacing: -.02em;
+  text-shadow: 2px 2px 0 rgba(0,0,0,.5);
+}
+
+/* ── MONTH BAR ── */
+#month-bar {
+  background: var(--surf);
+  border-bottom: 1px solid var(--bdr);
+  padding: 8px 12px;
+  display: flex; align-items: center; gap: 6px;
+  overflow-x: auto; scrollbar-width: none;
+}
+#month-bar::-webkit-scrollbar{display:none;}
+.mchip {
+  flex-shrink: 0; padding: 5px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--bdr);
+  background: transparent; color: var(--muted2);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .05em; text-transform: uppercase;
+  cursor: pointer; transition: all .2s;
+}
+.mchip.on {
+  background: var(--red); color: var(--white);
+  border-color: var(--red);
+}
+#month-bar-lbl {
+  font-size: 10px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .08em; flex-shrink: 0;
+}
+
+/* ── TABS ── */
+#tabs {
+  display: flex; gap: 0;
+  background: var(--surf);
+  border-bottom: 1px solid var(--bdr);
+  overflow-x: auto; scrollbar-width: none;
+}
+#tabs::-webkit-scrollbar{display:none;}
+.tab {
+  flex-shrink: 0; padding: 10px 16px;
+  border: none; border-bottom: 3px solid transparent;
+  background: transparent; color: var(--muted2);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  cursor: pointer; transition: all .2s;
+}
+.tab.on { color: var(--red); border-bottom-color: var(--red); }
+
+/* ── CONTENT ── */
+#content { padding: 14px 12px 100px; max-width: 480px; margin: 0 auto; }
+.sec { display: none; } .sec.on { display: block; }
+
+/* ── STAT CARDS ── */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.card {
+  background: var(--surf);
+  border: 1px solid var(--bdr);
+  border-radius: var(--r); padding: 14px;
+  position: relative; overflow: hidden;
+}
+.card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.card.red::before  { background: var(--red); }
+.card.gold::before { background: var(--gold); }
+.card.grn::before  { background: var(--green); }
+.card.blu::before  { background: var(--blue); }
+.clbl { font-size: 10px; color: var(--muted2); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+.cval { font-family: 'Bebas Neue', cursive; font-size: 28px; line-height: 1; }
+.card.red .cval  { color: var(--red); }
+.card.gold .cval { color: var(--gold); }
+.card.grn .cval  { color: var(--green); }
+.card.blu .cval  { color: var(--blue); }
+.csub { font-size: 10px; color: var(--muted2); margin-top: 4px; }
+.wide { grid-column: span 2; }
+
+/* ── SECTION TITLE ── */
+.stitle {
+  font-family: 'Barlow Condensed', cursive;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted2); margin: 18px 0 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.stitle::before { content: ''; width: 3px; height: 14px; background: var(--red); border-radius: 2px; flex-shrink: 0; }
+.stitle::after  { content: ''; flex: 1; height: 1px; background: var(--bdr); }
+
+/* ── LISTS ── */
+.lst {
+  background: var(--surf);
+  border: 1px solid var(--bdr);
+  border-radius: var(--r); overflow: hidden; margin-bottom: 14px;
+}
+.li { display: flex; align-items: center; gap: 11px; padding: 11px 14px; border-bottom: 1px solid var(--bdr); }
+.li:last-child { border-bottom: none; }
+.li-ico { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.li-info { flex: 1; min-width: 0; }
+.li-name { font-size: 13px; font-weight: 500; }
+.li-note { font-size: 10px; color: var(--muted2); margin-top: 1px; }
+.bar4 { background: var(--surf2); border-radius: 2px; height: 4px; margin-top: 4px; overflow: hidden; }
+.bar4f { height: 100%; border-radius: 2px; }
+.li-right { text-align: right; flex-shrink: 0; }
+.li-amt { font-family: 'Bebas Neue', cursive; font-size: 16px; }
+.li-pct { font-size: 10px; color: var(--muted2); margin-top: 1px; }
+
+/* ── ALERTS ── */
+.al { border-radius: var(--r); padding: 13px; margin-bottom: 10px; display: flex; gap: 11px; align-items: flex-start; border: 1px solid; }
+.al.w { background: rgba(196,151,59,.07);  border-color: rgba(196,151,59,.3); }
+.al.d { background: rgba(204,0,0,.07);     border-color: rgba(204,0,0,.3); }
+.al.g { background: rgba(75,201,160,.07);  border-color: rgba(75,201,160,.3); }
+.al.i { background: rgba(91,143,255,.07);  border-color: rgba(91,143,255,.3); }
+.al-ico { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+.al-ttl { font-size: 12px; font-weight: 700; margin-bottom: 3px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+.al.w .al-ttl { color: var(--gold); }
+.al.d .al-ttl { color: var(--red); }
+.al.g .al-ttl { color: var(--green); }
+.al.i .al-ttl { color: var(--blue); }
+.al-txt { font-size: 12px; color: var(--muted2); line-height: 1.6; }
+
+/* ── P&L CARD ── */
+.pl-card {
+  background: var(--surf);
+  border: 1px solid var(--bdr);
+  border-radius: var(--r); padding: 16px; margin-bottom: 14px;
+  border-left: 4px solid var(--red);
+}
+.pl-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted2); margin-bottom: 12px;
+}
+.pl-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--bdr); }
+.pl-row:last-child { border-bottom: none; }
+.pl-label { font-size: 13px; color: var(--muted2); }
+.pl-value { font-family: 'Bebas Neue', cursive; font-size: 17px; }
+.pl-row.total { border-top: 2px solid var(--bdr); margin-top: 4px; padding-top: 10px; }
+.pl-row.total .pl-label { font-weight: 700; color: var(--white); font-size: 14px; }
+.pl-row.total .pl-value { font-size: 22px; }
+.pl-row.sub { padding: 4px 0; }
+.pl-row.sub .pl-label { font-size: 12px; padding-left: 12px; color: var(--muted); }
+.pl-row.sub .pl-value { font-size: 14px; }
+
+/* ── HISTORY ── */
+.hist-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--bdr); cursor: pointer; }
+.hist-row:last-child { border-bottom: none; }
+.hist-row:active { background: var(--surf2); }
+.hist-left .hm { font-size: 13px; font-weight: 600; }
+.hist-left .hs { font-size: 10px; color: var(--muted2); margin-top: 2px; }
+.hist-right { text-align: right; }
+.hist-pl { font-family: 'Bebas Neue', cursive; font-size: 17px; }
+.hist-mg { font-size: 10px; color: var(--muted2); margin-top: 2px; }
+
+/* ── UPDATE FORM ── */
+.fsec { background: var(--surf); border: 1px solid var(--bdr); border-radius: var(--r); padding: 14px; margin-bottom: 12px; }
+.ftitle { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; color: var(--red); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px; }
+.field { margin-bottom: 10px; }
+.field label { font-size: 10px; color: var(--muted2); display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .06em; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+.field input { width: 100%; background: var(--surf2); border: 1px solid var(--bdr); border-radius: 8px; padding: 9px 12px; color: var(--white); font-size: 14px; outline: none; }
+.field input:focus { border-color: var(--red); }
+.field input::placeholder { color: var(--muted); }
+.field select { width: 100%; background: var(--surf2); border: 1px solid var(--bdr); border-radius: 8px; padding: 9px 12px; color: var(--white); font-size: 14px; outline: none; -webkit-appearance: none; }
+.field select:focus { border-color: var(--red); }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.submit-btn {
+  width: 100%; padding: 14px;
+  background: var(--red);
+  border: none; border-radius: 8px;
+  font-family: 'Bebas Neue', cursive; font-size: 20px;
+  color: var(--white); letter-spacing: .08em;
+  margin-top: 4px;
+}
+.submit-btn:active { opacity: .85; }
+.status { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; display: none; font-family: 'Barlow Condensed', sans-serif; letter-spacing: .05em; }
+.status.ok  { background: rgba(75,201,160,.1); border: 1px solid rgba(75,201,160,.3); color: var(--green); }
+.status.err { background: rgba(204,0,0,.1);    border: 1px solid rgba(204,0,0,.4);    color: var(--red); }
+
+/* ── EMPTY ── */
+#empty { text-align: center; padding: 50px 20px; }
+#empty .ei { font-size: 48px; margin-bottom: 14px; }
+#empty h2 { font-family: 'Bebas Neue', cursive; font-size: 26px; color: var(--red); margin-bottom: 8px; letter-spacing: .06em; }
+#empty p { font-size: 13px; color: var(--muted2); line-height: 1.6; margin-bottom: 20px; }
+.ebtn { padding: 12px 28px; background: var(--red); border: none; border-radius: 8px; font-family: 'Bebas Neue', cursive; font-size: 18px; color: var(--white); letter-spacing: .06em; }
+
+/* MISC */
+.dlbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; padding: 8px 14px 2px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-left: 5px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: .05em; }
+.pill-g { background: rgba(75,201,160,.15); color: var(--green); border: 1px solid rgba(75,201,160,.3); }
+.pill-r { background: rgba(204,0,0,.15);    color: var(--red);   border: 1px solid rgba(204,0,0,.3); }
+.pill-a { background: rgba(196,151,59,.15); color: var(--gold);  border: 1px solid rgba(196,151,59,.3); }
+
+/* TTU accent stripe on bottom of header */
+.hdr-stripe { height: 2px; background: linear-gradient(90deg, var(--red) 0%, var(--red-dark) 50%, var(--gold) 100%); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hdr-top">
+    <div class="hdr-eyebrow">🤘 Wreck 'Em · Champs Sports Bar</div>
+    <div class="hdr-badge" id="live-badge">● LIVE</div>
+  </div>
+  <div class="hdr-main">
+    <div>
+      <div class="hdr-name">MIDLAND <span>·</span> TX</div>
+      <div class="hdr-sub" id="hdr-sub">Select a month to view P&L</div>
+    </div>
+    <div class="double-t">TT</div>
+  </div>
+  <div class="hdr-stripe"></div>
+</div>
+
+<!-- MONTH BAR -->
+<div id="month-bar">
+  <div id="month-bar-lbl">Month:</div>
+</div>
+
+<!-- TABS -->
+<div id="tabs">
+  <button class="tab on" onclick="showTab('pl',this)">P&L</button>
+  <button class="tab" onclick="showTab('revenue',this)">Revenue</button>
+  <button class="tab" onclick="showTab('expenses',this)">Expenses</button>
+  <button class="tab" onclick="showTab('history',this)">History</button>
+  <button class="tab" onclick="showTab('update',this)">Update</button>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- P&L -->
+  <div class="sec on" id="tab-pl">
+    <div id="empty">
+      <div class="ei">🤘</div>
+      <h2>No Data Loaded</h2>
+      <p>Add your first month by pasting your Focus POS report and entering bank expense totals in the Update tab.</p>
+      <button class="ebtn" onclick="showTab('update',document.querySelectorAll('.tab')[4])">ADD FIRST MONTH →</button>
+    </div>
+    <div id="pl-content" style="display:none"></div>
+  </div>
+
+  <!-- REVENUE -->
+  <div class="sec" id="tab-revenue">
+    <div id="revenue-content"></div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div class="sec" id="tab-expenses">
+    <div id="expenses-content"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="sec" id="tab-history">
+    <div class="stitle">Monthly History</div>
+    <div class="lst" id="history-list">
+      <div style="padding:20px;text-align:center;font-size:13px;color:var(--muted)">No history yet.</div>
+    </div>
+  </div>
+
+  <!-- UPDATE -->
+  <div class="sec" id="tab-update">
+
+    <div class="al i" style="margin-bottom:14px">
+      <div class="al-ico">📋</div>
+      <div>
+        <div class="al-ttl">How to Add a Month</div>
+        <div class="al-txt">
+          1. <strong>Focus POS</strong> → Reports → Daily Sales → select month range → copy all text → paste below<br>
+          2. <strong>Western Bank statement</strong> → total up each expense category → enter below<br>
+          3. Hit <strong>Save Month</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Month/Year -->
+    <div class="fsec">
+      <div class="ftitle">📅 Month & Year</div>
+      <div class="fgrid">
+        <div class="field">
+          <label>Month</label>
+          <select id="f-month">
+            <option value="1">January</option><option value="2">February</option>
+            <option value="3">March</option><option value="4">April</option>
+            <option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option>
+            <option value="9">September</option><option value="10">October</option>
+            <option value="11">November</option><option value="12">December</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Year</label>
+          <input type="number" id="f-year" value="2026" placeholder="2026">
+        </div>
+      </div>
+    </div>
+
+    <!-- Focus POS paste -->
+    <div class="fsec">
+      <div class="ftitle">🖥️ Focus POS — Paste Sales Report</div>
+      <div class="al w" style="margin-bottom:10px">
+        <div class="al-ico">💡</div>
+        <div><div class="al-ttl">Copy from Focus POS</div><div class="al-txt">Open Daily Sales report → set date range → select all text (Ctrl+A) → copy → paste below. All numbers parse automatically.</div></div>
+      </div>
+      <div class="field">
+        <label>Paste POS Report Text Here</label>
+        <textarea id="f-pos" rows="7" style="width:100%;background:var(--surf2);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;color:var(--white);font-size:11px;resize:vertical;outline:none;line-height:1.5;" placeholder="Daily Sales for 1/1/2026-1/31/2026&#10;Champs Sports Bar&#10;...&#10;Food    2109   19,152.70&#10;Liquor  5606   35,299.83&#10;...&#10;Net Sales    94,822.08"></textarea>
+      </div>
+    </div>
+
+    <!-- Bank expenses -->
+    <div class="fsec">
+      <div class="ftitle">🏦 Bank Expenses — Western Bank Statement</div>
+      <div style="font-size:11px;color:var(--muted2);margin-bottom:12px">Total up each vendor from your withdrawal list.</div>
+      <div class="fgrid">
+        <div class="field"><label>🍺 Beer (Glazers + Std Sales + Fintec)</label><input type="number" id="f-beer" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>🥃 Liquor (Pinkies)</label><input type="number" id="f-liquor" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>🥩 Food (Sysco)</label><input type="number" id="f-food-cost" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>🐂 RedBull (Viva)</label><input type="number" id="f-redbull" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>👕 Supplies (Aramark)</label><input type="number" id="f-supplies" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>⚡ Utilities (Atmos+Reliant+Cable)</label><input type="number" id="f-utilities" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>💳 CC Fees (Shift4)</label><input type="number" id="f-cc-fees" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>💰 Kickfin (Tip Payouts)</label><input type="number" id="f-kickfin" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>👥 Payroll (Transfers to 5294)</label><input type="number" id="f-payroll" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>🍽️ Equipment (Trex Dishwasher)</label><input type="number" id="f-trex" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>🧾 Taxes Paid (Webfile)</label><input type="number" id="f-taxes" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>🏦 Insurance</label><input type="number" id="f-insurance" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>💼 Loans / Financing</label><input type="number" id="f-loan" placeholder="0.00" step="0.01"></div>
+        <div class="field"><label>📦 Other Operating</label><input type="number" id="f-other" placeholder="0.00" step="0.01"></div>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="saveMonth()">💾 SAVE MONTH</button>
+    <div class="status" id="save-status"></div>
+
+    <!-- Saved months list -->
+    <div style="margin-top:20px" class="lst">
+      <div class="dlbl">Saved Months</div>
+      <div id="saved-months-list">
+        <div style="padding:14px;text-align:center;font-size:12px;color:var(--muted)">No months saved yet.</div>
+      </div>
+    </div>
+
+  </div><!-- /update -->
+
+</div><!-- /content -->
+
+<script>
+const STORAGE_KEY = 'champs_midland_v2';
+const MONTH_NAMES = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ── POS PARSER ────────────────────────────────────────────────────────────────
+function parsePOS(text) {
+  const n = s => parseFloat((s||'').replace(/,/g,''))||0;
+  const find = rx => { const m=text.match(rx); return m?n(m[1]):0; };
+  return {
+    food:        find(/Food\s+[\d,]+\s+([\d,]+\.[\d]{2})/),
+    beverages:   find(/Beverages\s+[\d,]+\s+([\d,]+\.[\d]{2})/),
+    liquor:      find(/Liquor\s+[\d,]+\s+([\d,]+\.[\d]{2})/),
+    bottle_beer: find(/Bottle Beer\s+[\d,]+\s+([\d,]+\.[\d]{2})/),
+    draft_beer:  find(/Draft Beer\s+[\d,]+\s+([\d,]+\.[\d]{2})/),
+    wine:        find(/Wine\s+[\d,]+\s+([\d,]+\.[\d]{2})/),
+    net_sales:   find(/Net Sales\s+([\d,]+\.[\d]{2})/),
+    total_sales: find(/Total Sales\s+([\d,]+\.[\d]{2})/),
+    sales_tax:   find(/Sales Tax\s+([\d,]+\.[\d]{2})/),
+    alcohol_tax: find(/Alcohol Tax\s+([\d,]+\.[\d]{2})/),
+    total_tax:   find(/Total Tax\s+([\d,]+\.[\d]{2})/),
+    tips:        find(/Retained Tips\s+([\d,]+\.[\d]{2})/),
+    non_cash_fee:find(/Non Cash Fee\s+([\d,]+\.[\d]{2})/),
+    gross_cash:  find(/Gross Cash\s+[\d,]+\s+([\d,]+\.[\d]{2})/),
+    cc_total:    find(/CC Total\s+([\d,]+\.[\d]{2})/),
+    discounts:   find(/Discounts\s+\(([\d,]+\.[\d]{2})\)/),
+    voids:       find(/Voids\s+[\d,]+\s+([\d,]+\.[\d]{2})/),
+    units:       find(/Average Check\s+(\d+)/),
+    avg_check:   find(/Average Check\s+\d+\s+([\d,]+\.[\d]{2})/),
+  };
+}
+
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY))||{months:{}}; }
+  catch(e) { return {months:{}}; }
+}
+function saveData(d) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch(e) {}
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const fmt  = n => '$'+(Math.abs(n||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtK = n => '$'+(Math.abs(n||0)/1000).toFixed(1)+'k';
+const pct  = (a,b) => b?(a/b*100).toFixed(1)+'%':'0%';
+const clr  = n => n>=0?'var(--green)':'var(--red)';
+const mKey = (m,y) => `${y}-${String(m).padStart(2,'0')}`;
+let currentKey = null;
+
+// ── RENDER P&L ────────────────────────────────────────────────────────────────
+function renderPL(d) {
+  const p=d.pos, b=d.bank, ns=p.net_sales;
+  const cogs     = (b.beer||0)+(b.liquor||0)+(b.food_cost||0)+(b.redbull||0);
+  const gross    = ns-cogs;
+  const ops      = (b.supplies||0)+(b.utilities||0)+(b.cc_fees||0)+(b.kickfin||0)+(b.trex||0)+(b.taxes||0)+(b.insurance||0)+(b.other||0);
+  const ebitda   = gross-ops;
+  const pl_below = (b.payroll||0)+(b.loan||0);
+  const net      = ebitda-pl_below;
+
+  document.getElementById('pl-content').innerHTML = `
+    <div class="grid">
+      <div class="card red"><div class="clbl">Net Sales</div><div class="cval">${fmtK(ns)}</div><div class="csub">${fmt(ns)}</div></div>
+      <div class="card gold"><div class="clbl">Gross Margin</div><div class="cval">${pct(gross,ns)}</div><div class="csub">${fmt(gross)}</div></div>
+      <div class="card ${ebitda>=0?'grn':'red'}"><div class="clbl">EBITDA</div><div class="cval">${fmtK(ebitda)}</div><div class="csub">before payroll & loans</div></div>
+      <div class="card ${net>=0?'grn':'red'}"><div class="clbl">Net Profit</div><div class="cval">${fmtK(net)}</div><div class="csub">${pct(net,ns)} margin</div></div>
+      <div class="card blu wide"><div class="clbl">Total Sales w/ Tax &nbsp;·&nbsp; ${p.units||0} covers &nbsp;·&nbsp; ${fmt(p.avg_check||0)} avg check</div><div class="cval">${fmt(p.total_sales||0)}</div><div class="csub">Cash: ${fmt(p.gross_cash||0)} &nbsp;·&nbsp; Credit Cards: ${fmt(p.cc_total||0)}</div></div>
+    </div>
+
+    <div class="stitle">Income Statement — ${d.label}</div>
+    <div class="pl-card">
+      <div class="pl-title">Champs Midland · ${d.label}</div>
+      <div class="pl-row"><span class="pl-label">Net Sales</span><span class="pl-value" style="color:var(--white)">${fmt(ns)}</span></div>
+      <div class="pl-row sub"><span class="pl-label">Cost of Goods (Beer, Liquor, Food, RedBull)</span><span class="pl-value" style="color:var(--red)">-${fmt(cogs)}</span></div>
+      <div class="pl-row" style="background:rgba(204,0,0,.05);border-radius:6px;margin:2px -4px;padding:8px 4px"><span class="pl-label" style="font-weight:700;color:var(--white)">Gross Profit</span><span class="pl-value" style="color:var(--green);font-size:20px">${fmt(gross)}</span></div>
+      <div class="pl-row sub"><span class="pl-label">Operating Expenses</span><span class="pl-value" style="color:var(--red)">-${fmt(ops)}</span></div>
+      <div class="pl-row" style="background:rgba(204,0,0,.05);border-radius:6px;margin:2px -4px;padding:8px 4px"><span class="pl-label" style="font-weight:700;color:var(--white)">EBITDA</span><span class="pl-value" style="color:${clr(ebitda)};font-size:20px">${fmt(ebitda)}</span></div>
+      <div class="pl-row sub"><span class="pl-label">Payroll + Loans/Financing</span><span class="pl-value" style="color:var(--red)">-${fmt(pl_below)}</span></div>
+      <div class="pl-row total"><span class="pl-label">NET PROFIT</span><span class="pl-value" style="color:${clr(net)};font-size:24px">${fmt(net)}</span></div>
+    </div>
+
+    ${ebitda>0&&net<0?`<div class="al w"><div class="al-ico">💡</div><div><div class="al-ttl">EBITDA Positive — Payroll Pressure</div><div class="al-txt">Bar generated ${fmt(ebitda)} before payroll and financing. The ${fmt(pl_below)} in payroll/loans is what drives net negative. Watch your payroll-to-sales ratio.</div></div></div>`:''}
+    ${net>0?`<div class="al g"><div class="al-ico">🤘</div><div><div class="al-ttl">Profitable Month — Wreck 'Em</div><div class="al-txt">Net profit of ${fmt(net)} — ${pct(net,ns)} margin. Strong performance.</div></div></div>`:''}
+
+    <div class="stitle">Key Ratios</div>
+    <div class="lst">
+      <div class="li"><div class="li-ico" style="background:rgba(204,0,0,.15)">📊</div><div class="li-info"><div class="li-name">COGS %</div><div class="li-note">Target: under 35%</div><div class="bar4"><div class="bar4f" style="width:${Math.min(parseFloat(pct(cogs,ns)),100)}%;background:${parseFloat(pct(cogs,ns))<35?'var(--green)':'var(--red)'}"></div></div></div><div class="li-right"><div class="li-amt" style="color:${parseFloat(pct(cogs,ns))<35?'var(--green)':'var(--red)'}">${pct(cogs,ns)}</div></div></div>
+      <div class="li"><div class="li-ico" style="background:rgba(196,151,59,.15)">🍻</div><div class="li-info"><div class="li-name">Alcohol % of Sales</div><div class="li-note">Liquor + Beer + Wine</div><div class="bar4"><div class="bar4f" style="width:${Math.min(parseFloat(pct((p.liquor||0)+(p.bottle_beer||0)+(p.draft_beer||0)+(p.wine||0),ns)),100)}%;background:var(--gold)"></div></div></div><div class="li-right"><div class="li-amt" style="color:var(--gold)">${pct((p.liquor||0)+(p.bottle_beer||0)+(p.draft_beer||0)+(p.wine||0),ns)}</div></div></div>
+      <div class="li"><div class="li-ico" style="background:rgba(91,143,255,.15)">💳</div><div class="li-info"><div class="li-name">CC Fees % of Sales</div><div class="li-note">Shift4 processing cost</div><div class="bar4"><div class="bar4f" style="width:${Math.min(parseFloat(pct(b.cc_fees||0,ns))*10,100)}%;background:var(--blue)"></div></div></div><div class="li-right"><div class="li-amt" style="color:var(--blue)">${pct(b.cc_fees||0,ns)}</div></div></div>
+      <div class="li"><div class="li-ico" style="background:rgba(75,201,160,.15)">💰</div><div class="li-info"><div class="li-name">Kickfin % of Sales</div><div class="li-note">Tip payout ratio</div><div class="bar4"><div class="bar4f" style="width:${Math.min(parseFloat(pct(b.kickfin||0,ns)),100)}%;background:var(--green)"></div></div></div><div class="li-right"><div class="li-amt" style="color:var(--green)">${pct(b.kickfin||0,ns)}</div></div></div>
+      <div class="li"><div class="li-ico" style="background:rgba(204,0,0,.15)">👥</div><div class="li-info"><div class="li-name">Payroll % of Sales</div><div class="li-note">Target: under 30%</div><div class="bar4"><div class="bar4f" style="width:${Math.min(parseFloat(pct(pl_below,ns)),100)}%;background:${parseFloat(pct(pl_below,ns))<30?'var(--green)':'var(--red)'}"></div></div></div><div class="li-right"><div class="li-amt" style="color:${parseFloat(pct(pl_below,ns))<30?'var(--green)':'var(--red)'}">${pct(pl_below,ns)}</div></div></div>
+    </div>`;
+
+  document.getElementById('pl-content').style.display='block';
+  document.getElementById('empty').style.display='none';
+}
+
+// ── RENDER REVENUE ────────────────────────────────────────────────────────────
+function renderRevenue(d) {
+  const p=d.pos, ns=p.net_sales;
+  const items=[
+    {name:'Liquor',         amt:p.liquor||0,      ico:'🥃',c:'#cc0000'},
+    {name:'Food',           amt:p.food||0,         ico:'🥩',c:'#4bc9a0'},
+    {name:'Bottle Beer',    amt:p.bottle_beer||0,  ico:'🍺',c:'#c4973b'},
+    {name:'Draft Beer',     amt:p.draft_beer||0,   ico:'🍻',c:'#5b8fff'},
+    {name:'Beverages (NA)', amt:p.beverages||0,    ico:'🥤',c:'#888'},
+    {name:'Wine',           amt:p.wine||0,         ico:'🍷',c:'#9b6fff'},
+  ].filter(i=>i.amt>0);
+  const max=Math.max(...items.map(i=>i.amt),1);
+
+  document.getElementById('revenue-content').innerHTML = `
+    <div class="grid">
+      <div class="card red"><div class="clbl">Net Sales</div><div class="cval">${fmtK(ns)}</div><div class="csub">${p.units||0} covers</div></div>
+      <div class="card gold"><div class="clbl">Avg Check</div><div class="cval">${fmt(p.avg_check||0)}</div><div class="csub">per cover</div></div>
+      <div class="card grn"><div class="clbl">Cash</div><div class="cval">${fmtK(p.gross_cash||0)}</div><div class="csub">${pct(p.gross_cash||0,p.total_sales||1)} of total</div></div>
+      <div class="card blu"><div class="clbl">Credit Cards</div><div class="cval">${fmtK(p.cc_total||0)}</div><div class="csub">${pct(p.cc_total||0,p.total_sales||1)} of total</div></div>
+    </div>
+    <div class="stitle">Revenue Mix</div>
+    <div class="lst">
+      ${items.map(i=>`<div class="li">
+        <div class="li-ico" style="background:${i.c}22">${i.ico}</div>
+        <div class="li-info"><div class="li-name">${i.name}</div><div class="bar4"><div class="bar4f" style="width:${Math.round(i.amt/max*100)}%;background:${i.c}"></div></div></div>
+        <div class="li-right"><div class="li-amt" style="color:${i.c}">${fmt(i.amt)}</div><div class="li-pct">${pct(i.amt,ns)}</div></div>
+      </div>`).join('')}
+    </div>
+    <div class="stitle">Tax & Other</div>
+    <div class="lst">
+      <div class="li"><div class="li-ico" style="background:rgba(204,0,0,.15)">🧾</div><div class="li-info"><div class="li-name">Sales Tax</div></div><div class="li-right"><div class="li-amt" style="color:var(--red)">${fmt(p.sales_tax||0)}</div></div></div>
+      <div class="li"><div class="li-ico" style="background:rgba(204,0,0,.15)">🍶</div><div class="li-info"><div class="li-name">Alcohol Tax</div></div><div class="li-right"><div class="li-amt" style="color:var(--red)">${fmt(p.alcohol_tax||0)}</div></div></div>
+      <div class="li"><div class="li-ico" style="background:rgba(196,151,59,.15)">🏷️</div><div class="li-info"><div class="li-name">Discounts</div></div><div class="li-right"><div class="li-amt" style="color:var(--gold)">${fmt(p.discounts||0)}</div></div></div>
+      <div class="li"><div class="li-ico" style="background:rgba(196,151,59,.15)">❌</div><div class="li-info"><div class="li-name">Voids</div></div><div class="li-right"><div class="li-amt" style="color:var(--gold)">${fmt(p.voids||0)}</div></div></div>
+      <div class="li"><div class="li-ico" style="background:rgba(75,201,160,.15)">💵</div><div class="li-info"><div class="li-name">Retained Tips</div><div class="li-note">paid out via Kickfin</div></div><div class="li-right"><div class="li-amt" style="color:var(--green)">${fmt(p.tips||0)}</div></div></div>
+    </div>`;
+}
+
+// ── RENDER EXPENSES ───────────────────────────────────────────────────────────
+function renderExpenses(d) {
+  const b=d.bank, ns=d.pos.net_sales;
+  const groups=[
+    {title:'Cost of Goods',      color:'#cc0000', items:[
+      {name:'Beer (Glazers + Std Sales + Fintec)', amt:b.beer||0,      ico:'🍺'},
+      {name:'Liquor (Pinkies)',                   amt:b.liquor||0,    ico:'🥃'},
+      {name:'Food (Sysco)',                        amt:b.food_cost||0, ico:'🥩'},
+      {name:'RedBull (Viva)',                      amt:b.redbull||0,   ico:'🐂'},
+    ]},
+    {title:'Operations',         color:'#c4973b', items:[
+      {name:'Kickfin (Tip Payouts)',   amt:b.kickfin||0,   ico:'💰'},
+      {name:'Shift4 CC Fees',          amt:b.cc_fees||0,   ico:'💳'},
+      {name:'Taxes Paid (Webfile)',    amt:b.taxes||0,     ico:'🧾'},
+      {name:'Utilities',               amt:b.utilities||0, ico:'⚡'},
+      {name:'Supplies (Aramark)',      amt:b.supplies||0,  ico:'👕'},
+      {name:'Equipment (Trex)',        amt:b.trex||0,      ico:'🍽️'},
+      {name:'Insurance',               amt:b.insurance||0, ico:'🏦'},
+      {name:'Other',                   amt:b.other||0,     ico:'📦'},
+    ]},
+    {title:'Payroll & Financing', color:'#5b8fff', items:[
+      {name:'Payroll Transfers (5294)', amt:b.payroll||0, ico:'👥'},
+      {name:'Loans / Financing',        amt:b.loan||0,    ico:'🏗️'},
+    ]},
+  ];
+
+  let html='';
+  groups.forEach(grp=>{
+    const tot=grp.items.reduce((s,i)=>s+i.amt,0);
+    if(!tot) return;
+    const mx=Math.max(...grp.items.map(i=>i.amt),1);
+    html+=`<div class="stitle">${grp.title} — ${fmt(tot)}</div>
+    <div class="lst">${grp.items.filter(i=>i.amt>0).map(i=>`
+      <div class="li">
+        <div class="li-ico" style="background:${grp.color}22">${i.ico}</div>
+        <div class="li-info"><div class="li-name">${i.name}</div><div class="bar4"><div class="bar4f" style="width:${Math.round(i.amt/mx*100)}%;background:${grp.color}"></div></div></div>
+        <div class="li-right"><div class="li-amt" style="color:${grp.color}">${fmt(i.amt)}</div><div class="li-pct">${pct(i.amt,ns)} of sales</div></div>
+      </div>`).join('')}
+    </div>`;
+  });
+
+  document.getElementById('expenses-content').innerHTML = html||'<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No expense data.</div>';
+}
+
+// ── RENDER HISTORY ────────────────────────────────────────────────────────────
+function renderHistory(data) {
+  const months=Object.entries(data.months).sort(([a],[b])=>b.localeCompare(a)).map(([,d])=>d);
+  if(!months.length){document.getElementById('history-list').innerHTML='<div style="padding:20px;text-align:center;font-size:13px;color:var(--muted)">No history yet.</div>';return;}
+  document.getElementById('history-list').innerHTML=months.map(d=>{
+    const b=d.bank,ns=d.pos.net_sales;
+    const cogs=(b.beer||0)+(b.liquor||0)+(b.food_cost||0)+(b.redbull||0);
+    const ops=(b.supplies||0)+(b.utilities||0)+(b.cc_fees||0)+(b.kickfin||0)+(b.trex||0)+(b.taxes||0)+(b.insurance||0)+(b.other||0);
+    const net=ns-cogs-ops-(b.payroll||0)-(b.loan||0);
+    return `<div class="hist-row" onclick="selectMonth('${d.key}')">
+      <div class="hist-left"><div class="hm">${d.label}</div><div class="hs">${fmt(ns)} sales · ${d.pos.units||0} covers</div></div>
+      <div class="hist-right"><div class="hist-pl" style="color:${clr(net)}">${fmt(net)}</div><div class="hist-mg">${pct(net,ns)} margin</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── MONTH CHIPS ───────────────────────────────────────────────────────────────
+function buildChips(data) {
+  const bar=document.getElementById('month-bar');
+  bar.querySelectorAll('.mchip').forEach(c=>c.remove());
+  Object.keys(data.months).sort((a,b)=>b.localeCompare(a)).forEach(k=>{
+    const d=data.months[k];
+    const short=d.label.replace('January','Jan').replace('February','Feb').replace('March','Mar')
+      .replace('April','Apr').replace('August','Aug').replace('September','Sep')
+      .replace('October','Oct').replace('November','Nov').replace('December','Dec');
+    const btn=document.createElement('button');
+    btn.className='mchip'+(k===currentKey?' on':'');
+    btn.textContent=short;
+    btn.onclick=()=>selectMonth(k);
+    bar.appendChild(btn);
+  });
+}
+
+function selectMonth(key) {
+  const data=loadData();
+  if(!data.months[key]) return;
+  currentKey=key;
+  const d=data.months[key];
+  document.getElementById('hdr-sub').textContent=d.label;
+  document.getElementById('live-badge').style.display='block';
+  document.querySelectorAll('.mchip').forEach(c=>c.classList.toggle('on',c._key===key));
+  // re-mark chips
+  document.getElementById('month-bar').querySelectorAll('.mchip').forEach((c,i)=>{
+    const keys=Object.keys(data.months).sort((a,b)=>b.localeCompare(a));
+    c.classList.toggle('on', keys[i]===key);
+  });
+  renderPL(d); renderRevenue(d); renderExpenses(d);
+}
+
+// ── SAVE MONTH ────────────────────────────────────────────────────────────────
+function saveMonth() {
+  const month=parseInt(document.getElementById('f-month').value);
+  const year =parseInt(document.getElementById('f-year').value);
+  const posText=document.getElementById('f-pos').value.trim();
+  if(!month||!year){showStatus('err','Select a month and year.');return;}
+  if(!posText){showStatus('err','Paste your Focus POS report text.');return;}
+  const pos=parsePOS(posText);
+  if(!pos.net_sales){showStatus('err','Could not parse POS report — copy the full text including all sales lines.');return;}
+  const bank={
+    beer:      parseFloat(document.getElementById('f-beer').value)||0,
+    liquor:    parseFloat(document.getElementById('f-liquor').value)||0,
+    food_cost: parseFloat(document.getElementById('f-food-cost').value)||0,
+    redbull:   parseFloat(document.getElementById('f-redbull').value)||0,
+    supplies:  parseFloat(document.getElementById('f-supplies').value)||0,
+    utilities: parseFloat(document.getElementById('f-utilities').value)||0,
+    cc_fees:   parseFloat(document.getElementById('f-cc-fees').value)||0,
+    kickfin:   parseFloat(document.getElementById('f-kickfin').value)||0,
+    payroll:   parseFloat(document.getElementById('f-payroll').value)||0,
+    trex:      parseFloat(document.getElementById('f-trex').value)||0,
+    taxes:     parseFloat(document.getElementById('f-taxes').value)||0,
+    insurance: parseFloat(document.getElementById('f-insurance').value)||0,
+    loan:      parseFloat(document.getElementById('f-loan').value)||0,
+    other:     parseFloat(document.getElementById('f-other').value)||0,
+  };
+  const key=mKey(month,year);
+  const label=`${MONTH_NAMES[month]} ${year}`;
+  const data=loadData();
+  data.months[key]={key,label,pos,bank};
+  saveData(data);
+  buildChips(data); renderHistory(data); updateSavedList(data);
+  selectMonth(key);
+  showStatus('ok',`✓ ${label} saved!`);
+  clearForm();
+}
+
+function clearForm(){
+  document.getElementById('f-pos').value='';
+  ['f-beer','f-liquor','f-food-cost','f-redbull','f-supplies','f-utilities',
+   'f-cc-fees','f-kickfin','f-payroll','f-trex','f-taxes','f-insurance','f-loan','f-other']
+  .forEach(id=>{document.getElementById(id).value='';});
+}
+
+function showStatus(type,msg){
+  const el=document.getElementById('save-status');
+  el.className='status '+type; el.textContent=msg; el.style.display='block';
+  if(type==='ok') setTimeout(()=>el.style.display='none',3000);
+}
+
+function updateSavedList(data){
+  const keys=Object.keys(data.months).sort((a,b)=>b.localeCompare(a));
+  const el=document.getElementById('saved-months-list');
+  if(!keys.length){el.innerHTML='<div style="padding:14px;text-align:center;font-size:12px;color:var(--muted)">No months saved yet.</div>';return;}
+  el.innerHTML=keys.map(k=>{
+    const d=data.months[k];
+    return `<div class="li">
+      <div class="li-ico" style="background:rgba(204,0,0,.15)">📅</div>
+      <div class="li-info"><div class="li-name">${d.label}</div><div class="li-note">${fmt(d.pos.net_sales)} net sales</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button onclick="selectMonth('${k}');showTab('pl',document.querySelector('.tab'))" style="background:rgba(75,201,160,.15);border:1px solid rgba(75,201,160,.3);color:var(--green);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600">View</button>
+        <button onclick="deleteMonth('${k}')" style="background:rgba(204,0,0,.1);border:1px solid rgba(204,0,0,.3);color:var(--red);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600">Del</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteMonth(key){
+  if(!confirm('Delete this month?')) return;
+  const data=loadData();
+  delete data.months[key];
+  saveData(data);
+  if(currentKey===key){currentKey=null;document.getElementById('pl-content').style.display='none';document.getElementById('empty').style.display='block';}
+  buildChips(data); renderHistory(data); updateSavedList(data);
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  if(btn) btn.classList.add('on');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+(function init(){
+  const data=loadData();
+  // Pre-load January 2026
+  if(!data.months['2026-01']){
+    data.months['2026-01']={
+      key:'2026-01', label:'January 2026',
+      pos:{food:19152.70,beverages:3270.25,liquor:35299.83,bottle_beer:22327.00,
+           draft_beer:14754.30,wine:18.00,net_sales:94822.08,total_sales:102455.90,
+           sales_tax:1602.07,alcohol_tax:6031.75,total_tax:7633.82,tips:25843.99,
+           non_cash_fee:2853.26,gross_cash:14285.58,cc_total:116867.57,
+           discounts:2850.06,voids:798.93,units:2201,avg_check:43.08},
+      bank:{beer:9729.23,liquor:7213.10,food_cost:13628.33,redbull:330.50,
+            supplies:1604.40,utilities:3973.84,cc_fees:3834.84,kickfin:23541.30,
+            payroll:35900.00,trex:504.39,taxes:7158.40,insurance:380.25,
+            loan:9354.76,other:1389.21}
+    };
+    saveData(data);
+  }
+  buildChips(data); renderHistory(data); updateSavedList(data);
+  const keys=Object.keys(data.months).sort((a,b)=>b.localeCompare(a));
+  if(keys.length) selectMonth(keys[0]);
+})();
+</script>
+</body>
+</html>
